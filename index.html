@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunrise Connect: Mobile Platform Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FDFAF5; --card:#FFFFFF; --ink:#1B1F24; --body:#4B5563; --muted:#6B7280;
+    --blue:#2F7FAE; --blue-soft:#E3F1F8; --line:#ECE6DB; --sun:#E8A33D; --sun-soft:#FCF0DC; --green:#2E7D5B; --green-soft:#E3F3EB;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:'Inter',Arial,sans-serif;background:#E9EEF1;display:flex;align-items:center;justify-content:center;min-height:100vh;color:var(--ink)}
+  body.shot{background:transparent}
+  .phone{width:410px;height:860px;border-radius:56px;background:#14171A;padding:10px;box-shadow:0 20px 50px rgba(20,30,40,.25);flex:none}
+  body.shot .phone{box-shadow:none}
+  .screen{width:390px;height:840px;border-radius:46px;background:var(--cream);overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .status{height:48px;flex:none;display:flex;justify-content:space-between;align-items:flex-end;padding:0 30px 6px;font-size:15px;font-weight:600}
+  .content{flex:1;overflow-y:auto;padding:8px 20px 20px}
+  .tabbar{flex:none;height:84px;border-top:1px solid var(--line);background:#fff;display:flex;justify-content:space-around;padding:10px 8px 24px}
+  .tab{border:0;background:none;font:inherit;font-size:11.5px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;width:80px}
+  .tab svg{width:24px;height:24px}
+  .tab.on{color:var(--blue)}
+  .view{display:none} .view.on{display:block}
+  h1{font-size:26px;margin:6px 0 4px;letter-spacing:-.01em}
+  .sub{font-size:14px;color:var(--body);margin:0 0 16px;line-height:1.4}
+  .eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin:18px 0 8px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+  .row{display:flex;align-items:center;gap:12px}
+  .av{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:#fff;flex:none}
+  .av.lg{width:84px;height:84px;font-size:28px}
+  .name{font-weight:700;font-size:16px}
+  .meta{font-size:13px;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:999px;background:var(--blue-soft);color:#1F5F85}
+  .chip.match{background:var(--sun-soft);color:#8A5A12}
+  .chip.sel{background:var(--blue);color:#fff}
+  .chip.opt{background:#fff;border:1px solid var(--line);color:var(--body);cursor:pointer}
+  .ask{font-size:14px;line-height:1.45;color:var(--ink);padding:10px 12px;background:var(--cream);border-radius:12px;margin-top:8px}
+  .ask b{color:var(--blue)}
+  .common{display:flex;gap:8px;align-items:flex-start;background:var(--sun-soft);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;color:#6B4510;line-height:1.4}
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;margin-top:10px}
+  .btn.primary{background:var(--blue);color:#fff}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .seg{display:flex;background:#F1ECE3;border-radius:12px;padding:4px;gap:4px;margin:8px 0 4px}
+  .seg button{flex:1;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--body);padding:9px 4px;border-radius:9px;cursor:pointer}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .label{font-size:13px;font-weight:600;color:var(--ink);margin:14px 0 6px}
+  .field{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;color:var(--body)}
+  .swap{display:flex;flex-direction:column;gap:0}
+  .hop{display:flex;align-items:center;gap:10px;padding:10px 0}
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--blue);flex:none}
+  .vline{width:2px;height:14px;background:#BFD8E6;margin-left:5px}
+  .hop .t{font-size:14px;font-weight:600}
+  .hop .m{font-size:12.5px;color:var(--muted)}
+  .pill{display:inline-block;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--green-soft);color:var(--green)}
+  .stay{display:flex;gap:12px}
+  .thumb{width:72px;height:72px;border-radius:14px;flex:none;background:linear-gradient(135deg,#BFE0EE,#F4D9A8)}
+  .price{font-weight:700;font-size:15px}
+  .note{font-size:12.5px;color:var(--muted);line-height:1.4;margin-top:8px}
+  .hint{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);font-size:13px;color:#4B5563;background:#fff;border-radius:999px;padding:8px 14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  body.shot .hint{display:none}
+  .done{display:none} .done.on{display:block}
+</style>
+</head>
+<body>
+<div class="phone"><div class="screen">
+  <div class="status"><span>9:41</span><span>●●● ◔</span></div>
+  <div class="content" id="content">
+
+    <!-- PROFILE -->
+    <section class="view" id="v-profile">
+      <p class="eyebrow">My profile</p>
+      <div class="row" style="margin-bottom:6px">
+        <div class="av lg" style="background:#2F7FAE">LW</div>
+        <div>
+          <h1 style="margin:0">Linda W.</h1>
+          <div class="meta">Sunrise of Scottsdale · Arrived 3 weeks ago</div>
+          <div class="meta">From Austin, TX · Ex-motor coach owner</div>
+        </div>
+      </div>
+      <p class="eyebrow">Past life</p>
+      <div class="card" style="margin-bottom:8px">
+        <div class="name">Ran a nonprofit for 22 years</div>
+        <div class="meta">Rode motorcycles cross-country until 55, then 9 years in a motor coach</div>
+      </div>
+      <p class="eyebrow">Into</p>
+      <div class="chips" style="margin-top:0">
+        <span class="chip">Cooking for a crowd</span><span class="chip">National parks</span><span class="chip">Motorcycles</span><span class="chip">Great Lakes</span><span class="chip">Dogs</span>
+      </div>
+      <p class="eyebrow">Ask me about</p>
+      <div class="ask"><b>The hailstorm</b> that totaled our trailer in Texas</div>
+      <div class="ask"><b>Our July 4th reunion</b>, 30 years running</div>
+      <div class="ask"><b>Why I won't sleep</b> in a hotel bed</div>
+      <p class="eyebrow">Places I've been</p>
+      <div class="card row" style="justify-content:space-between">
+        <div><div class="name">38 states · 61 parks</div><div class="meta">Pinned by Linda</div></div>
+        <span class="chip">View map</span>
+      </div>
+    </section>
+
+    <!-- NEIGHBORS -->
+    <section class="view" id="v-people">
+      <p class="eyebrow">Your campus</p>
+      <h1>People near you</h1>
+      <p class="sub">Sunrise of Scottsdale · Building B. Things you have in common show up first.</p>
+      <div class="card">
+        <div class="row">
+          <div class="av" style="background:#E8A33D">RM</div>
+          <div><div class="name">Ray M.</div><div class="meta">2 doors down · Retired firefighter</div></div>
+        </div>
+        <div class="common"><span>★</span><span><b>You both</b> drove a motor coach and have camped at Yellowstone.</span></div>
+        <div class="ask"><b>Ask Ray about</b> rebuilding a '67 Mustang</div>
+        <button class="btn ghost" style="margin-top:10px">Say hi</button>
+      </div>
+      <div class="card">
+        <div class="row">
+          <div class="av" style="background:#2E7D5B">JT</div>
+          <div><div class="name">Joan T.</div><div class="meta">Same floor · Former teacher</div></div>
+        </div>
+        <div class="common"><span>★</span><span><b>You both</b> love cooking and spent summers on the Great Lakes.</span></div>
+        <div class="ask"><b>Ask Joan about</b> her 9-state quilt</div>
+      </div>
+      <div class="card">
+        <p class="eyebrow" style="margin-top:0">Groups across Sunrise</p>
+        <div class="row" style="justify-content:space-between"><div><div class="name">Former motor coach owners</div><div class="meta">214 members · 31 campuses</div></div><span class="chip">Join</span></div>
+        <div class="note">Next meetup: Sunrise of Tucson, March 14</div>
+      </div>
+    </section>
+
+    <!-- TRANSFER PORTAL -->
+    <section class="view" id="v-portal">
+      <div id="portal-form">
+        <p class="eyebrow">Transfer portal</p>
+        <h1>Not the right fit?</h1>
+        <p class="sub">Tell us what isn't working. We'll look for a swap with other residents who want a change too.</p>
+        <div class="label">What would you change?</div>
+        <div class="seg" id="seg">
+          <button>Location</button><button class="on">Neighbors</button><button>Both</button>
+        </div>
+        <div class="label">What you'd like more of</div>
+        <div class="chips" style="margin-top:0" id="likes">
+          <span class="chip sel">Neighbors who cook</span><span class="chip opt">Outdoor people</span><span class="chip sel">Near family</span><span class="chip opt">Quieter floor</span><span class="chip opt">Warmer weather</span>
+        </div>
+        <div class="label">Dream location</div>
+        <div class="field">Near Ann Arbor, MI, or anywhere on the Great Lakes</div>
+        <div class="label">Monthly budget</div>
+        <div class="field">Same as now ($5,800 – $6,400)</div>
+        <button class="btn primary" id="join">Join the swap pool</button>
+        <p class="note">Nothing changes until you say yes. Your neighbors won't see that you joined.</p>
+      </div>
+      <div class="done" id="portal-match">
+        <p class="eyebrow">Transfer portal</p>
+        <h1>We found a swap</h1>
+        <p class="sub">A 3-way swap where everyone gets what they asked for.</p>
+        <div class="card swap">
+          <div class="hop"><span class="dot"></span><div><div class="t">You → Sunrise of Ann Arbor</div><div class="m">20 min from your daughter · cooking club on your floor</div></div></div>
+          <div class="vline"></div>
+          <div class="hop"><span class="dot" style="background:var(--sun)"></span><div><div class="t">Ann Arbor resident → San Diego</div><div class="m">Wants to be near grandkids</div></div></div>
+          <div class="vline"></div>
+          <div class="hop"><span class="dot" style="background:var(--green)"></span><div><div class="t">San Diego resident → Scottsdale</div><div class="m">Wants your warmer, quieter building</div></div></div>
+        </div>
+        <span class="pill">Same price bracket</span>
+        <button class="btn primary">Accept swap</button>
+        <button class="btn ghost" id="back">Not yet, keep looking</button>
+      </div>
+    </section>
+
+    <!-- STAYS -->
+    <section class="view" id="v-stays">
+      <p class="eyebrow">Short-term stays</p>
+      <h1>Plan a visit</h1>
+      <p class="sub">Stay at a Sunrise near the people you want to see. You plan it, and you head home when it's time.</p>
+      <div class="field"><b style="color:var(--ink)">Sarah (daughter)</b> · Ann Arbor, MI<br>Apr 10 – Apr 14 · 4 nights</div>
+      <p class="eyebrow">Sunrise campuses nearby</p>
+      <div class="card stay">
+        <div class="thumb"></div>
+        <div style="flex:1">
+          <div class="name">Sunrise of Ann Arbor</div>
+          <div class="meta">12 min from Sarah · Guest suite</div>
+          <div class="row" style="justify-content:space-between;margin-top:6px"><span class="price">Included</span><span class="pill">Available</span></div>
+        </div>
+      </div>
+      <div class="card stay">
+        <div class="thumb" style="background:linear-gradient(135deg,#CDE7D9,#BFE0EE)"></div>
+        <div style="flex:1">
+          <div class="name">Sunrise of Northville</div>
+          <div class="meta">28 min from Sarah · RV pad with hookups</div>
+          <div class="row" style="justify-content:space-between;margin-top:6px"><span class="price">$35 / night</span><span class="pill">Available</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="name">Getting there</div>
+        <div class="meta" style="margin-top:4px">Sunrise driver to the airport, then pickup in Detroit</div>
+        <div class="chips"><span class="chip sel">Add ride</span><span class="chip opt">Drive my own rig</span></div>
+      </div>
+      <button class="btn primary">Book 4 nights</button>
+      <p class="note">We'll send Sarah your plan, so she knows you're coming and when you're heading home.</p>
+    </section>
+
+  </div>
+  <nav class="tabbar">
+    <button class="tab" data-v="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profile</button>
+    <button class="tab" data-v="people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c1-3.5 3.5-5 7-5s6 1.5 7 5M16 14c3 0 5 1.5 6 4"/></svg>People</button>
+    <button class="tab" data-v="portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Portal</button>
+    <button class="tab" data-v="stays"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Stays</button>
+  </nav>
+</div></div>
+<div class="hint">Prototype: tap the tabs, the chips and “Join the swap pool”</div>
+<script>
+  const views = ['profile','people','portal','stays'];
+  function show(v){
+    if(!views.includes(v)) v='profile';
+    document.querySelectorAll('.view').forEach(el=>el.classList.toggle('on', el.id==='v-'+v));
+    document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on', el.dataset.v===v));
+    document.getElementById('content').scrollTop=0;
+  }
+  function route(){
+    const h=(location.hash||'').slice(1);
+    if(h==='portal-match'){ show('portal'); match(true); return; }
+    show(h||'profile');
+  }
+  function match(on){
+    document.getElementById('portal-form').style.display = on?'none':'block';
+    document.getElementById('portal-match').classList.toggle('on', on);
+  }
+  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{ show(b.dataset.v); if(b.dataset.v==='portal') match(false); }));
+  document.querySelectorAll('#seg button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#seg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');}));
+  document.querySelectorAll('.chip.opt, .chip.sel').forEach(c=>c.addEventListener('click',()=>{c.classList.toggle('sel');c.classList.toggle('opt');}));
+  document.getElementById('join').addEventListener('click',()=>match(true));
+  document.getElementById('back').addEventListener('click',()=>match(false));
+  if(new URLSearchParams(location.search).has('shot')) document.body.classList.add('shot');
+  window.addEventListener('hashchange',route);
+  route();
+</script>
+</body>
+</html>
